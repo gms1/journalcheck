@@ -1,15 +1,16 @@
 import tempfile
+from pathlib import Path
+
 import pytest
 import yaml
-from pathlib import Path
-from journalcheck.journalcheck import load_config
+
 from journalcheck.config import (
-    Config,
     ConfigKeys,
     IdentifierConfig,
     IdentifierConfigKeys,
     OutputFormat,
 )
+from journalcheck.journalcheck import load_config
 
 
 def test_load_config_default():

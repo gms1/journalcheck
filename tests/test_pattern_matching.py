@@ -1,5 +1,5 @@
-from journalcheck.journalcheck import should_show_entry, JournalFields
 from journalcheck.config import Config, IdentifierConfig
+from journalcheck.journalcheck import JournalFields, should_show_entry
 
 
 def test_should_show_entry_default():

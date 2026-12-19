@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
-import sys
-import traceback
-from systemd import journal
-import yaml
-from pathlib import Path
 import argparse
 import json
 import os
 import subprocess
+import sys
+import traceback
 from datetime import datetime, timedelta
+from pathlib import Path
 from typing import Any, Optional
 
+import yaml
+from systemd import journal
+
 from .config import (
-    DEFAULT_CONFIG_FILE,
     DEFAULT_CONFIG_DIR,
+    DEFAULT_CONFIG_FILE,
     DEFAULT_CURSOR_FILE,
     DEFAULT_EMAIL_SUBJECT,
     VALID_CONFIG_KEYS,

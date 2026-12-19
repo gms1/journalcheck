@@ -43,6 +43,9 @@ To also update pyenv itself, pass `--pyenv` (requires the
 ./scripts/lint.sh
 ```
 
+This runs `ruff format --check`, `ruff check` and `mypy`. To apply the automatic
+fixes and formatting, run `./scripts/format.sh`.
+
 ## Testing
 
 ```bash

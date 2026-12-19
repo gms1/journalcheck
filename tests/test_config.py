@@ -1,10 +1,11 @@
 import pytest
+
 from journalcheck.config import (
     DEFAULT_VIOLATIONS,
-    Config,
-    IdentifierConfig,
     PRIORITY_NAMES,
+    Config,
     ConfigKeys,
+    IdentifierConfig,
     IdentifierConfigKeys,
     OutputFormat,
 )

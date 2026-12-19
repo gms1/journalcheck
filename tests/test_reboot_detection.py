@@ -1,11 +1,12 @@
-import tempfile
-import yaml
 import io
 import sys
+import tempfile
 from pathlib import Path
-from journalcheck.journalcheck import run, JournalFields, BOOT_MARKER
+
+import yaml
+
 from journalcheck.config import ConfigKeys, OutputFormat
-from systemd import journal
+from journalcheck.journalcheck import BOOT_MARKER, JournalFields, run
 
 TEST_JOURNAL_DATA_DIR_PATH = Path("tests/fixtures/journal_data/")
 
@@ -272,7 +273,7 @@ def test_reboot_marker_tracks_all_entries():
             run(reader, ["-c", str(config_file)])
             output = captured_output.getvalue()
 
-            # Should contain reboot marker (boot ID changed even though entry was filtered)
+            # Should contain reboot marker (boot ID changed even for filtered entry)
             assert BOOT_MARKER in output
             # Should have shown messages
             assert "Message 1" in output
@@ -412,7 +413,9 @@ def test_reboot_marker_from_logind():
             assert "Normal message" in output
             lines = output.strip().split("\n")
             # REBOOT marker should appear before or with the logind message
-            reboot_idx = next(i for i, l in enumerate(lines) if REBOOT_MARKER in l)
+            reboot_idx = next(
+                i for i, line in enumerate(lines) if REBOOT_MARKER in line
+            )
             assert reboot_idx > 0
         finally:
             sys.stdout = sys.__stdout__

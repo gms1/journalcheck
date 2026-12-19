@@ -1,11 +1,12 @@
 from datetime import datetime
+
 from journalcheck.config import OutputFormat
 from journalcheck.journalcheck import (
+    JournalFields,
     Severity,
     format_entry,
-    get_identifier,
     format_identifier_with_pid,
-    JournalFields,
+    get_identifier,
 )
 
 

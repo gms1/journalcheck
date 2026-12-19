@@ -45,11 +45,10 @@ journalcheck = "journalcheck.journalcheck:main"
 [dependency-groups]
 dev = [
     "build",
-    "black",
-    "flake8",
     "mypy",
     "pytest",
     "pytest-cov",
+    "ruff",
     "types-PyYAML",
 ]
 
@@ -62,8 +61,17 @@ where = ["src"]
 [tool.setuptools.package-data]
 journalcheck = ["py.typed"]
 
-[tool.black]
+[tool.ruff]
 line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+# E203: whitespace before ':' - conflicts with the formatter
+extend-ignore = ["E203"]
+
+[tool.ruff.lint.isort]
+# the repo-root "systemd/" directory holds unit files, not a Python package
+known-third-party = ["systemd"]
 
 [tool.mypy]
 python_version = "3.12"

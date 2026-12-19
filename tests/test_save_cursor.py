@@ -1,7 +1,9 @@
 import tempfile
-import pytest
 from pathlib import Path
-from journalcheck.journalcheck import save_cursor, JournalFields
+
+import pytest
+
+from journalcheck.journalcheck import JournalFields, save_cursor
 
 
 def test_save_cursor_success():

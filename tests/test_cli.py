@@ -1,11 +1,13 @@
-import tempfile
-import yaml
-from journalcheck.journalcheck import run, _parse_args, load_config
-from journalcheck.config import ConfigKeys, IdentifierConfigKeys, OutputFormat
-from systemd import journal
-from pathlib import Path
 import io
 import sys
+import tempfile
+from pathlib import Path
+
+import yaml
+from systemd import journal
+
+from journalcheck.config import ConfigKeys, IdentifierConfigKeys, OutputFormat
+from journalcheck.journalcheck import run
 
 TEST_CONFIG_DATA_DIR_PATH = Path("tests/fixtures/config_data/")
 TEST_JOURNAL_DATA_DIR_PATH = Path("tests/fixtures/journal_data/")
