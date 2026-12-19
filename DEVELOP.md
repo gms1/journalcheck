@@ -66,6 +66,28 @@ View HTML coverage report: `htmlcov/index.html`
 ./scripts/debian.sh
 ```
 
+## Man Pages
+
+The man pages are written in Markdown in [`man/`](man) and converted to roff by
+`./scripts/man.sh`:
+
+| Source                                                           | Page                      |
+|------------------------------------------------------------------|---------------------------|
+| [`man/journalcheck.1.md`](man/journalcheck.1.md)                 | `journalcheck(1)`         |
+| [`man/journalcheck.yaml.5.md`](man/journalcheck.yaml.5.md)       | `journalcheck.yaml(5)`    |
+| [`man/journalcheck.service.8.md`](man/journalcheck.service.8.md) | `journalcheck.service(8)` |
+
+The generated `.1`, `.5` and `.8` files are committed, so neither the wheel nor
+the Debian package needs `pandoc`. After editing a source, regenerate them:
+
+```bash
+./scripts/man.sh
+```
+
+Preview a page with `man -l man/journalcheck.1`. CI runs
+`./scripts/man.sh --check` and fails if a committed page differs from the
+generated one.
+
 ## Releasing
 
 Add the release notes under `## [Unreleased]` in [`CHANGELOG.md`](CHANGELOG.md) and

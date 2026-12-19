@@ -1,0 +1,102 @@
+.\"
+.TH "journalcheck.service" "8" "" "journalcheck"
+.SH NAME
+journalcheck.service, journalcheck.timer \- systemd units shipped with
+\f[B]journalcheck\f[R](1)
+.SH DESCRIPTION
+The Debian and RPM packages install two units:
+.TP
+\f[CR]journalcheck.service\f[R]
+A \f[CR]Type=oneshot\f[R] service that runs
+\f[CR]/usr/bin/journalcheck\f[R].
+It runs as the system user \f[CR]journalcheck\f[R], which is a member of
+the \f[CR]systemd\-journal\f[R] group and therefore allowed to read the
+journal.
+The unit sets \f[CR]JOURNALCHECK_SERVICE=1\f[R], which suppresses the
+output on standard output; the report is only delivered through
+\f[CR]output_command\f[R] or \f[CR]email_to\f[R] in the configuration.
+See \f[B]journalcheck.yaml\f[R](5).
+.TP
+\f[CR]journalcheck.timer\f[R]
+A timer that starts the service hourly:
+.RS
+.IP
+.EX
+[Timer]
+OnCalendar=hourly
+Persistent=true
+.EE
+.PP
+\f[CR]Persistent=true\f[R] makes systemd catch up on a missed run, for
+example after the machine was powered off.
+A run that fails is not retried.
+.RE
+.PP
+The timer is installed but neither enabled nor started, so nothing is
+scheduled until it is enabled on purpose.
+.SH FILES
+\f[CR]/lib/systemd/system/journalcheck.service\f[R]
+.PP
+\f[CR]/lib/systemd/system/journalcheck.timer\f[R]
+.TP
+\f[CR]/var/lib/journalcheck\f[R]
+State directory, owned by the \f[CR]journalcheck\f[R] user.
+It holds the cursor file, so that consecutive runs only report new
+entries.
+.TP
+\f[CR]/etc/journalcheck.d\f[R]
+Drop\-in configuration directory.
+Files placed here are merged after \f[CR]/etc/journalcheck.yaml\f[R].
+.SH EXAMPLES
+Enable and start the timer at boot:
+.IP
+.EX
+sudo systemctl enable \-\-now journalcheck.timer
+.EE
+.PP
+Inspect the schedule and the last run:
+.IP
+.EX
+systemctl list\-timers journalcheck.timer
+systemctl status journalcheck.timer
+journalctl \-u journalcheck.service
+.EE
+.PP
+Run the check immediately, without waiting for the timer:
+.IP
+.EX
+sudo systemctl start journalcheck.service
+.EE
+.PP
+Override the schedule without editing the shipped unit.
+The override is stored in
+\f[CR]/etc/systemd/system/journalcheck.timer.d/\f[R]:
+.IP
+.EX
+sudo systemctl edit journalcheck.timer
+.EE
+.IP
+.EX
+[Timer]
+OnCalendar=
+OnCalendar=*\-*\-* 06:00:00
+.EE
+.PP
+The empty \f[CR]OnCalendar=\f[R] resets the inherited value; see
+\f[B]systemd.timer\f[R](5) and \f[B]systemd.time\f[R](7).
+.SH NOTES
+Because the service is \f[CR]oneshot\f[R] and started by a timer, every
+run is a fresh process.
+Upgrading the package therefore never leaves a long running process with
+old code behind; at most a run that is in flight finishes with the
+version it started with.
+.PP
+The report is discarded when neither \f[CR]output_command\f[R] nor
+\f[CR]email_to\f[R] is configured, since standard output of the service
+is not visible.
+Configure at least one of them before enabling the timer.
+.SH SEE ALSO
+\f[B]journalcheck\f[R](1), \f[B]journalcheck.yaml\f[R](5),
+\f[B]systemctl\f[R](1), \f[B]systemd.unit\f[R](5),
+\f[B]systemd.timer\f[R](5), \f[B]systemd.time\f[R](7),
+\f[B]journalctl\f[R](1)

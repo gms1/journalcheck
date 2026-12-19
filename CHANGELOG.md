@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- added man pages for the command, the configuration file and the systemd units
+
 ## [1.0.6] - 2026-12-19
 
 - build the Debian package as `3.0 (quilt)` with a separate upstream tarball

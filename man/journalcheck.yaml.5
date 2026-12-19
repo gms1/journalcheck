@@ -1,0 +1,262 @@
+'\" t
+.\"
+.TH "journalcheck.yaml" "5" "" "journalcheck"
+.SH NAME
+journalcheck.yaml \- configuration file for \f[B]journalcheck\f[R](1)
+.SH DESCRIPTION
+The configuration is YAML.
+It is read from \f[CR]/etc/journalcheck.yaml\f[R]
+(\f[CR]/etc/journalcheck.yml\f[R] is used as a fallback) and from every
+\f[CR]*.yaml\f[R] and \f[CR]*.yml\f[R] file in
+\f[CR]/etc/journalcheck.d\f[R], in sorted file name order.
+When \f[B]journalcheck \-c\f[R] \f[I]file\f[R] is used, only that file
+is read and the configuration directory is ignored.
+.PP
+Files are merged in the order they are read.
+Scalar keys are overwritten by later files.
+Inside \f[CR]identifiers\f[R], the \f[CR]ignore\f[R] and
+\f[CR]violations\f[R] lists are concatenated and \f[CR]priority\f[R] is
+overwritten.
+Unknown keys are rejected with an error instead of being ignored, so
+that typos do not silently disable filtering.
+.PP
+Command line options are applied last: \f[B]\-p\f[R] overrides
+\f[CR]priority\f[R] and \f[B]\-o\f[R] overrides \f[CR]format\f[R].
+.SH KEYS
+.PP
+.TS
+tab(@);
+l l.
+T{
+Key
+T}@T{
+Default
+T}
+_
+T{
+\f[CR]priority\f[R]
+T}@T{
+\f[CR]info\f[R]
+T}
+T{
+\f[CR]format\f[R]
+T}@T{
+\f[CR]short\f[R]
+T}
+T{
+\f[CR]cursor_file\f[R]
+T}@T{
+see below
+T}
+T{
+\f[CR]output_command\f[R]
+T}@T{
+unset
+T}
+T{
+\f[CR]email_to\f[R]
+T}@T{
+unset
+T}
+T{
+\f[CR]email_subject\f[R]
+T}@T{
+\f[CR]Journal Alerts\f[R]
+T}
+T{
+\f[CR]identifiers\f[R]
+T}@T{
+empty
+T}
+.TE
+.TP
+\f[CR]priority\f[R] (name or number from 0 to 7)
+Global priority threshold.
+An entry is reported if its journal priority is numerically less than or
+equal to this value, i.e.
+if it is at least as severe.
+.RS
+.PP
+.TS
+tab(@);
+l l l l.
+T{
+Value
+T}@T{
+Name
+T}@T{
+Value
+T}@T{
+Name
+T}
+_
+T{
+0
+T}@T{
+emerg
+T}@T{
+4
+T}@T{
+warning
+T}
+T{
+1
+T}@T{
+alert
+T}@T{
+5
+T}@T{
+notice
+T}
+T{
+2
+T}@T{
+crit
+T}@T{
+6
+T}@T{
+info
+T}
+T{
+3
+T}@T{
+err
+T}@T{
+7
+T}@T{
+debug
+T}
+.TE
+.RE
+.TP
+\f[CR]format\f[R] (\f[CR]short\f[R] or \f[CR]json\f[R])
+\f[CR]short\f[R] prints one readable line per entry, \f[CR]json\f[R]
+prints one JSON object per entry.
+Reboot and shutdown markers are only produced in the \f[CR]short\f[R]
+format.
+.TP
+\f[CR]cursor_file\f[R] (path, default \f[CR]/var/lib/journalcheck/cursor\f[R])
+File that stores the cursor of the last processed entry.
+If the file does not exist, journalcheck starts at the entries of the
+last 24 hours.
+Set this to an empty value to disable position tracking, in which case
+the whole journal is read on every run.
+.RS
+.PP
+Note that no default is applied when the configuration is read with
+\f[B]\-c\f[R] \f[I]file\f[R]: in that case position tracking is off
+unless the key is set explicitly.
+.RE
+.TP
+\f[CR]output_command\f[R] (command)
+Shell command that the report is piped to, for example
+\f[CR]notify\-send \(aqJournal Alert\(aq\f[R].
+The command is run with \f[CR]sh \-c\f[R].
+.TP
+\f[CR]email_to\f[R] (address)
+Address the report is mailed to with \f[B]mail\f[R](1).
+.TP
+\f[CR]email_subject\f[R] (string)
+Subject used for \f[CR]email_to\f[R].
+.TP
+\f[CR]identifiers\f[R] (mapping)
+Mapping from journal identifier to its own filter settings.
+The key is either an exact identifier name or a regular expression
+enclosed in slashes.
+Exact names take precedence over regular expressions, and the first
+matching regular expression wins.
+.SH IDENTIFIER SETTINGS
+.TP
+\f[CR]priority\f[R]
+Priority threshold for this identifier, overriding the global
+\f[CR]priority\f[R].
+Accepts a name or a number from 0 to 7.
+.TP
+\f[CR]violations\f[R]
+List of regular expressions.
+An entry whose message matches one of them is always reported and marked
+as \f[CR][VIOLATION]\f[R], regardless of its priority.
+Matching is a substring match, so the pattern does not have to cover the
+whole message.
+.TP
+\f[CR]ignore\f[R]
+List of regular expressions.
+An entry whose message matches one of them is suppressed.
+The pattern must match the whole message, so \f[CR]foo\f[R] does not
+match \f[CR]a foo b\f[R] but \f[CR].*foo.*\f[R] does.
+.PP
+Both lists are matched case\-insensitively.
+Identifier names are matched case\-sensitively; use an inline flag such
+as \f[CR]/\(ha(?i)cron$/\f[R] to match regardless of case.
+.PP
+Violations are checked first, then the priority, then the ignore
+patterns.
+An entry that matches both a violation and an ignore pattern is
+therefore reported.
+.PP
+Without any matching identifier configuration an entry is filtered only
+by the global \f[CR]priority\f[R].
+.SH DEFAULT VIOLATIONS
+The following identifiers always exist and come with violation patterns.
+Configured \f[CR]violations\f[R] for these identifiers are appended to
+the defaults.
+.TP
+\f[CR]kernel\f[R]
+I/O error, Out of memory, Killed process
+.TP
+\f[CR]sshd\f[R]
+Invalid user, Failed password, Connection closed by authenticating user
+.TP
+\f[CR]sudo\f[R]
+authentication failure, incorrect password attempt, unknown user, user
+NOT in sudoers
+.TP
+\f[CR]su\f[R]
+FAILED SU, authentication failed
+.TP
+\f[CR]smartd\f[R]
+SMART Failure, reached.\f[I]limit, Currently unreadable.\f[R]sectors,
+Offline uncorrectable sectors
+.SH EXAMPLE
+.IP
+.EX
+priority\f[B]:\f[R] warning
+format\f[B]:\f[R] short
+
+cursor_file\f[B]:\f[R] /var/lib/journalcheck/cursor
+output_command\f[B]:\f[R] \(dqnotify\-send \(aqJournal Alert\(aq\(dq
+email_to\f[B]:\f[R] \(dqadmin\(atexample.com\(dq
+email_subject\f[B]:\f[R] \(dqJournal Alerts\(dq
+
+identifiers\f[B]:\f[R]
+  sshd\f[B]:\f[R]
+    priority\f[B]:\f[R] info
+    ignore\f[B]:\f[R]
+      \f[B]\-\f[R] \(dq.*session opened.*\(dq
+      \f[B]\-\f[R] \(dq.*session closed.*\(dq
+
+  /\(ha(?i)cron$/\f[B]:\f[R]
+    priority\f[B]:\f[R] notice
+    ignore\f[B]:\f[R]
+      \f[B]\-\f[R] \(dq.*session opened.*\(dq
+
+  /\(hamyapp\-/\f[B]:\f[R]
+    priority\f[B]:\f[R] debug
+    violations\f[B]:\f[R]
+      \f[B]\-\f[R] \(dqdatabase connection lost\(dq
+
+  /\(ha.*$/\f[B]:\f[R]
+    violations\f[B]:\f[R]
+      \f[B]\-\f[R] \(dq(error|failed)\(dq
+.EE
+.PP
+The last entry is a catch\-all regular expression, so it applies to
+every identifier that did not match an earlier one.
+Combined with the violation patterns of the identifiers above, the
+effect is that everything containing \f[CR]error\f[R] or
+\f[CR]failed\f[R] is reported, that \f[CR]sshd\f[R] and \f[CR]cron\f[R]
+are additionally filtered by their own ignore lists, and that anything
+else below \f[CR]warning\f[R] is dropped.
+.SH SEE ALSO
+\f[B]journalcheck\f[R](1), \f[B]journalcheck.service\f[R](8),
+\f[B]journalctl\f[R](1)
