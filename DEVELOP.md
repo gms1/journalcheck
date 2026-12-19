@@ -66,6 +66,18 @@ View HTML coverage report: `htmlcov/index.html`
 ./scripts/debian.sh
 ```
 
+To install the built package into several distributions and verify that it
+installs, runs and ships its man pages:
+
+```bash
+./scripts/debian-dist-test.sh
+```
+
+The script needs `docker` and builds the package first when `dist/` is empty.
+Distributions whose `python3` is below the requirement declared in
+[`debian/control`](debian/control) must refuse the package; the script fails
+when a distribution behaves differently.
+
 ## Man Pages
 
 The man pages are written in Markdown in [`man/`](man) and converted to roff by

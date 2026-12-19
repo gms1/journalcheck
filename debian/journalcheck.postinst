@@ -13,7 +13,8 @@ case "$1" in
                 --no-create-home --gecos "journalcheck service" journalcheck
         fi
 
-        # Add journalcheck user to systemd-journal group to read journal
+        # Add journalcheck user to systemd-journal group to read journal.
+        # The group is created by systemd, which is a hard dependency.
         getent group systemd-journal | grep -q "\bjournalcheck\b" || adduser journalcheck systemd-journal
 
         # Set ownership of state directory

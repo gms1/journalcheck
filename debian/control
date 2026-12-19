@@ -3,11 +3,12 @@ Section: admin
 Priority: optional
 Maintainer: Guenter Sandner <www.gms@gmx.at>
 Build-Depends: debhelper-compat (= 13), dh-python, python3-all, python3-setuptools, pybuild-plugin-pyproject, python3-build
+X-Python3-Version: >= 3.12
 Standards-Version: 4.7.2.0
 
 Package: journalcheck
 Architecture: all
-Depends: ${python3:Depends}, ${misc:Depends}, python3-systemd, python3-yaml
+Depends: ${python3:Depends}, ${misc:Depends}, adduser, python3-systemd, python3-yaml, systemd
 Enhances: system-log-daemon, systemd
 Description: Systemd journal monitoring and notification tool
  A tool for auditing systemd journal entries with configurable priority
