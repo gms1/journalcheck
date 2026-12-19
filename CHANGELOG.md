@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- build the Debian package as `3.0 (quilt)` with a separate upstream tarball
+- replaced `requirements.txt` with a PEP 735 dev dependency group
+- improved build scripts
+
 ## [1.0.5] - 2026-10-10
 
 - fixed default violations documentation in README
