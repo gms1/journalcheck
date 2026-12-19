@@ -1,6 +1,6 @@
-## [1.0.5] - 2026-10-10
+## [1.0.6] - 2026-12-19
 
-- fixed default violations documentation in README
-- modernized packaging metadata (PEP 639 license)
-- adapted Debian build to system setuptools (< 77), which lacks PEP 639 support
+- build the Debian package as `3.0 (quilt)` with a separate upstream tarball
+- replaced `requirements.txt` with a PEP 735 dev dependency group
+- improved build scripts
 

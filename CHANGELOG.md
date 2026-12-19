@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.6] - 2026-12-19
+
 - build the Debian package as `3.0 (quilt)` with a separate upstream tarball
 - replaced `requirements.txt` with a PEP 735 dev dependency group
 - improved build scripts
@@ -75,7 +77,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI/CD with GitHub Actions
 - Test suite with 95% coverage
 
-[Unreleased]: https://github.com/gms1/journalcheck/compare/v1.0.5...HEAD
+[Unreleased]: https://github.com/gms1/journalcheck/compare/v1.0.6...HEAD
+[1.0.6]: https://github.com/gms1/journalcheck/releases/tag/v1.0.6
 [1.0.5]: https://github.com/gms1/journalcheck/releases/tag/v1.0.5
 [1.0.4]: https://github.com/gms1/journalcheck/releases/tag/v1.0.4
 [1.0.3]: https://github.com/gms1/journalcheck/releases/tag/v1.0.3
