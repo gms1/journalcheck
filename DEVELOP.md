@@ -65,3 +65,27 @@ View HTML coverage report: `htmlcov/index.html`
 ```bash
 ./scripts/debian.sh
 ```
+
+## Releasing
+
+Add the release notes under `## [Unreleased]` in [`CHANGELOG.md`](CHANGELOG.md) and
+commit them, then run:
+
+```bash
+./scripts/release.sh v1.0.6
+```
+
+This bumps `__version__` in [`src/journalcheck/__init__.py`](src/journalcheck/__init__.py),
+moves `[Unreleased]` to the new version, updates the link references, regenerates
+`CHANGELOG-latest.md`, and creates the release commit and the annotated tag. The
+script refuses to run on a dirty working tree, on an empty `[Unreleased]` section,
+and on a version that is not greater than the current one.
+
+Pushing stays manual:
+
+```bash
+git push origin main --tags
+```
+
+The tag triggers the release workflow (PyPI, Debian package, APT repository and
+GitHub release).
