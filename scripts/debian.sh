@@ -8,7 +8,9 @@ export PATH=$(echo "${PATH}" | sed -e 's|/opt/hostedtoolcache/[^:]*:||g')
 # Get workspace root
 WORKSPACE_ROOT="$(pwd)"
 VERSION=$(grep '^__version__ = ' "${WORKSPACE_ROOT}/src/journalcheck/__init__.py" | sed 's/__version__ = "\(.*\)"/\1/')
-PKG_DIR="${WORKSPACE_ROOT}/tmp/journalcheck-${VERSION}"
+TMP_DIR="${WORKSPACE_ROOT}/tmp"
+PKG_DIR="${TMP_DIR}/journalcheck-${VERSION}"
+ORIG_TAR="${TMP_DIR}/journalcheck_${VERSION}.orig.tar.gz"
 DIST_DIR="${WORKSPACE_ROOT}/dist"
 
 BUILD_PACKAGES=(build-essential devscripts debhelper dh-python python3-all python3-setuptools pybuild-plugin-pyproject python3-build python3-installer)
@@ -25,27 +27,63 @@ fi
 rm -rf "${DIST_DIR}"
 mkdir -p "${DIST_DIR}"
 
-# Copy source to pkg directory
+# Copy the upstream files to the pkg directory
 rm -rf "${PKG_DIR}"
 mkdir -p "${PKG_DIR}"
 cp -a "${WORKSPACE_ROOT}/src" "${PKG_DIR}/"
-cp -a "${WORKSPACE_ROOT}/debian" "${PKG_DIR}/"
 cp -a "${WORKSPACE_ROOT}/systemd" "${PKG_DIR}/"
 cp -a "${WORKSPACE_ROOT}/pyproject.toml" "${PKG_DIR}/"
-
-# Downgrade PEP 639 license metadata in the staged copy: the system
-# setuptools shipped with Debian/Ubuntu (< 77) does not support SPDX
-# license expressions and rejects the pyproject.toml during pybuild
-# (which builds without isolation using the system setuptools)
-sed -i \
-  -e 's|^requires = \["setuptools>=77.0"\]$|requires = ["setuptools>=61.0"]|' \
-  -e 's|^license = "MIT"$|license = {text = "MIT"}|' \
-  -e '/^license-files = /d' \
-  "${PKG_DIR}/pyproject.toml"
-
 cp -a "${WORKSPACE_ROOT}/README.md" "${PKG_DIR}/"
 cp -a "${WORKSPACE_ROOT}/LICENSE" "${PKG_DIR}/"
 cp -a "${WORKSPACE_ROOT}/config.yaml.sample" "${PKG_DIR}/"
+
+# Create the upstream tarball before the Debian packaging is added, so the
+# debian/ directory and build artifacts are not part of it
+rm -f "${ORIG_TAR}"
+tar -C "${TMP_DIR}" \
+  --exclude='__pycache__' \
+  --exclude='*.py[cod]' \
+  --exclude='*.egg-info' \
+  -czf "${ORIG_TAR}" "$(basename "${PKG_DIR}")"
+
+# Add the Debian packaging on top of the upstream files
+cp -a "${WORKSPACE_ROOT}/debian" "${PKG_DIR}/"
+
+# Downgrade PEP 639 license metadata with a quilt patch instead of modifying
+# the upstream tree: the system setuptools shipped with Debian/Ubuntu (< 77)
+# does not support SPDX license expressions and rejects pyproject.toml during
+# pybuild (which builds without isolation using the system setuptools).
+# The upstream tarball must stay unmodified, otherwise dpkg-source aborts
+# with "unexpected upstream changes".
+PATCH_DIR="${PKG_DIR}/debian/patches"
+PATCH_FILE="${PATCH_DIR}/pyproject-system-setuptools.patch"
+DOWNGRADED_PYPROJECT="$(mktemp)"
+
+sed \
+  -e 's|^requires = \["setuptools>=77.0"\]$|requires = ["setuptools>=61.0"]|' \
+  -e 's|^license = "MIT"$|license = {text = "MIT"}|' \
+  -e '/^license-files = /d' \
+  "${WORKSPACE_ROOT}/pyproject.toml" >"${DOWNGRADED_PYPROJECT}"
+
+rm -rf "${PATCH_DIR}"
+mkdir -p "${PATCH_DIR}"
+
+if diff -q "${WORKSPACE_ROOT}/pyproject.toml" "${DOWNGRADED_PYPROJECT}" >/dev/null; then
+  : >"${PATCH_DIR}/series"
+else
+  {
+    echo "Description: Downgrade pyproject.toml for system setuptools (< 77)"
+    echo " The setuptools shipped with Debian/Ubuntu (< 77) does not support"
+    echo " SPDX license expressions (PEP 639), and pybuild builds without"
+    echo " isolation using that system setuptools."
+    echo "Forwarded: not-needed"
+    diff -u --label a/pyproject.toml --label b/pyproject.toml \
+      "${WORKSPACE_ROOT}/pyproject.toml" "${DOWNGRADED_PYPROJECT}" || true
+  } >"${PATCH_FILE}"
+  echo "$(basename "${PATCH_FILE}")" >"${PATCH_DIR}/series"
+fi
+
+rm -f "${DOWNGRADED_PYPROJECT}"
 
 # Generate debian/changelog from CHANGELOG.md
 if [ -f "${WORKSPACE_ROOT}/CHANGELOG.md" ]; then
@@ -109,6 +147,7 @@ mv ../*.buildinfo "${DIST_DIR}/" 2>/dev/null || true
 mv ../*.changes "${DIST_DIR}/" 2>/dev/null || true
 mv ../*.tar.* "${DIST_DIR}/" 2>/dev/null || true
 mv ../*.dsc "${DIST_DIR}/" 2>/dev/null || true
+mv "${TMP_DIR}"/*.orig.tar.gz "${DIST_DIR}/" 2>/dev/null || true
 
 # Clean up pkg directory
 rm -rf "${PKG_DIR}"

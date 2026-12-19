@@ -25,6 +25,8 @@ classifiers = [
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: System",
     "Topic :: System :: Logging",
     "Topic :: System :: Monitoring",
@@ -40,11 +42,25 @@ Homepage = "https://github.com/gms1/journalcheck"
 [project.scripts]
 journalcheck = "journalcheck.journalcheck:main"
 
+[dependency-groups]
+dev = [
+    "build",
+    "black",
+    "flake8",
+    "mypy",
+    "pytest",
+    "pytest-cov",
+    "types-PyYAML",
+]
+
 [tool.setuptools.dynamic]
 version = {attr = "journalcheck.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+journalcheck = ["py.typed"]
 
 [tool.black]
 line-length = 88
@@ -57,4 +73,4 @@ mypy_path = "stubs"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--cov=journalcheck --cov-report=term-missing --cov-report=html"
+addopts = "--cov=journalcheck --cov-report=term-missing"

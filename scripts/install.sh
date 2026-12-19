@@ -9,7 +9,11 @@ elif command -v dnf &> /dev/null; then
     rpm -q systemd-devel sqlite-devel &> /dev/null || sudo dnf install -y systemd-devel sqlite-devel
 fi
 
-pyenv install -s
-pyenv local
-pip install -e .
-pip install -r requirements.txt
+pip install --upgrade pip
+
+if command -v pyenv &> /dev/null; then
+    pyenv install -s
+    pyenv local
+fi
+
+pip install -e . --group dev
