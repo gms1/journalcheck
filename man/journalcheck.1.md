@@ -71,10 +71,7 @@ reported at all, and they are not available in the `json` format.
 
 **--no-default-violations**
 
-:   Do not load the embedded default violations.  Without them the `kernel`,
-    `sshd`, `sudo`, `su` and `smartd` identifiers only exist if the
-    configuration declares them, and they carry no violation patterns of their
-    own.
+:   Do not load the embedded default violations.
 
 **--show-config**
 
