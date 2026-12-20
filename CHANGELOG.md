@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.7] - 2026-12-20
+
 - added man pages for the command, the configuration file and the systemd units
 - the Debian package now requires Python 3.12 or higher, `adduser` and `systemd`
 - `--show-config` outputs `format` as a plain string instead of a Python object tag
@@ -83,7 +85,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI/CD with GitHub Actions
 - Test suite with 95% coverage
 
-[Unreleased]: https://github.com/gms1/journalcheck/compare/v1.0.6...HEAD
+[Unreleased]: https://github.com/gms1/journalcheck/compare/v1.0.7...HEAD
+[1.0.7]: https://github.com/gms1/journalcheck/releases/tag/v1.0.7
 [1.0.6]: https://github.com/gms1/journalcheck/releases/tag/v1.0.6
 [1.0.5]: https://github.com/gms1/journalcheck/releases/tag/v1.0.5
 [1.0.4]: https://github.com/gms1/journalcheck/releases/tag/v1.0.4
