@@ -110,10 +110,23 @@ commit them, then run:
 ```
 
 This bumps `__version__` in [`src/journalcheck/__init__.py`](src/journalcheck/__init__.py),
-moves `[Unreleased]` to the new version, updates the link references, regenerates
-`CHANGELOG-latest.md`, and creates the release commit and the annotated tag. The
-script refuses to run on a dirty working tree, on an empty `[Unreleased]` section,
-and on a version that is not greater than the current one.
+moves `[Unreleased]` to the new version, updates the link references, and creates the
+release commit and the annotated tag. The script refuses to run on a dirty working
+tree, on an empty `[Unreleased]` section, and on a version that is not greater than
+the current one.
+
+The release notes are generated from [`CHANGELOG.md`](CHANGELOG.md) on demand by
+[`scripts/release-notes.sh`](scripts/release-notes.sh):
+
+```bash
+./scripts/release-notes.sh v1.0.6        # notes for a released version
+./scripts/release-notes.sh unreleased    # notes for the [Unreleased] section
+```
+
+The script prints the matching section to standard output and fails when the section
+is missing or has no entries. `scripts/release.sh` calls it to validate both the
+`[Unreleased]` section before rewriting and the new section afterwards, and the
+release workflow calls it to build the body of the GitHub release.
 
 Pushing stays manual:
 

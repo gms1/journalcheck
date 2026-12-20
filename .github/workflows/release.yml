@@ -51,10 +51,13 @@ jobs:
         folder: repo
         branch: gh-pages
         clean: true
+    - name: Generate release notes
+      if: startsWith(github.ref, 'refs/tags/')
+      run: ./scripts/release-notes.sh "${GITHUB_REF_NAME}" > "${RUNNER_TEMP}/release-notes.md"
     - name: Create Release
       if: startsWith(github.ref, 'refs/tags/')
       uses: softprops/action-gh-release@v3
       with:
-        body_path: "CHANGELOG-latest.md"
+        body_path: ${{ runner.temp }}/release-notes.md
         files: |
           dist/*

@@ -5,7 +5,6 @@ cd "${DN}/.."
 
 REPO_URL="https://github.com/gms1/journalcheck"
 CHANGELOG="CHANGELOG.md"
-CHANGELOG_LATEST="CHANGELOG-latest.md"
 VERSION_FILE="src/journalcheck/__init__.py"
 DATE=$(date +%Y-%m-%d)
 
@@ -69,13 +68,13 @@ if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
     die "the working tree has uncommitted changes, commit or stash them first"
 fi
 
-if ! grep -q '^## \[Unreleased\]' "${CHANGELOG}"; then
-    die "no [Unreleased] section found in ${CHANGELOG}"
+RELEASE_NOTES_SCRIPT="./scripts/release-notes.sh"
+if [ ! -x "${RELEASE_NOTES_SCRIPT}" ]; then
+    die "${RELEASE_NOTES_SCRIPT} is missing or not executable"
 fi
 
-UNRELEASED_BODY=$(awk '/^## \[Unreleased\]/{ found = 1; next } /^## /{ found = 0 } found' "${CHANGELOG}")
-if [ -z "$(printf '%s' "${UNRELEASED_BODY}" | tr -d '[:space:]')" ]; then
-    die "the [Unreleased] section of ${CHANGELOG} is empty, add the release notes and commit them first"
+if ! "${RELEASE_NOTES_SCRIPT}" unreleased >/dev/null; then
+    die "the [Unreleased] section of ${CHANGELOG} is not usable as release notes, fix it and commit the changes first"
 fi
 
 sed -i "s/^__version__ = .*/__version__ = \"${NEW_VERSION}\"/" "${VERSION_FILE}"
@@ -98,14 +97,12 @@ else
         "${REPO_URL}" "${NEW_VERSION_TAG}" "${NEW_TAG_LINK}" >>"${CHANGELOG}"
 fi
 
-awk '/^## /{ c+=1 }; c == 2 { print $0 } c>2 { exit }' "${CHANGELOG}" >"${CHANGELOG_LATEST}"
-
-if ! grep -q '^- ' "${CHANGELOG_LATEST}"; then
-    die "generated ${CHANGELOG_LATEST} has no entries, the release notes are missing"
+if ! "${RELEASE_NOTES_SCRIPT}" "${NEW_VERSION_TAG}" >/dev/null; then
+    die "the release notes for ${NEW_VERSION_TAG} cannot be generated from ${CHANGELOG}"
 fi
 
 echo "Committing and tagging ${NEW_VERSION_TAG}..."
-git add "${CHANGELOG}" "${CHANGELOG_LATEST}" "${VERSION_FILE}"
+git add "${CHANGELOG}" "${VERSION_FILE}"
 git commit -m "Prepare release ${NEW_VERSION_TAG}"
 git tag -a "${NEW_VERSION_TAG}" -m "Release ${NEW_VERSION_TAG}"
 
@@ -114,7 +111,7 @@ cat <<EOT
 Release ${NEW_VERSION_TAG} prepared locally:
   - ${VERSION_FILE} bumped from ${CURRENT_VERSION} to ${NEW_VERSION}
   - ${CHANGELOG} moved [Unreleased] to [${NEW_VERSION}]
-  - ${CHANGELOG_LATEST} regenerated (GitHub release body)
+  - release notes are generated from ${CHANGELOG} (GitHub release body in CI)
 
 Nothing has been pushed. Review the result with:
 

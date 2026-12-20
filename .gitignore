@@ -1,4 +1,5 @@
 __pycache__/
+CHANGELOG-latest.md
 .pybuild/
 *.py[cod]
 *.egg-info/
