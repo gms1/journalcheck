@@ -203,8 +203,8 @@ class IdentifierConfig:
 
         return cls(
             priority=priority,
-            ignore=ignore,
-            violations=violations,
+            ignore=list(dict.fromkeys(cast(list[str], ignore))),
+            violations=list(dict.fromkeys(violations)),
         )
 
     def to_dict(self) -> dict[str, Any]:

@@ -73,7 +73,8 @@ reported at all, and they are not available in the `json` format.
 
 :   Print the merged configuration as YAML and exit.  Useful to check how the
     main configuration file, the configuration directory and the command line
-    options combine.
+    options combine.  The output is a valid configuration file, so it can be
+    captured, edited and passed back with **-c**.
 
 **-h**, **--help**
 

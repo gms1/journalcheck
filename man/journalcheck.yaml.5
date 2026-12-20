@@ -17,6 +17,8 @@ Scalar keys are overwritten by later files.
 Inside \f[CR]identifiers\f[R], the \f[CR]ignore\f[R] and
 \f[CR]violations\f[R] lists are concatenated and \f[CR]priority\f[R] is
 overwritten.
+Duplicate patterns are removed, keeping the position of the first
+occurrence.
 Unknown keys are rejected with an error instead of being ignored, so
 that typos do not silently disable filtering.
 .PP

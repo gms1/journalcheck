@@ -18,8 +18,9 @@ configuration directory is ignored.
 
 Files are merged in the order they are read.  Scalar keys are overwritten by
 later files.  Inside `identifiers`, the `ignore` and `violations` lists are
-concatenated and `priority` is overwritten.  Unknown keys are rejected with an
-error instead of being ignored, so that typos do not silently disable
+concatenated and `priority` is overwritten.  Duplicate patterns are removed,
+keeping the position of the first occurrence.  Unknown keys are rejected with
+an error instead of being ignored, so that typos do not silently disable
 filtering.
 
 Command line options are applied last: **-p** overrides `priority` and **-o**

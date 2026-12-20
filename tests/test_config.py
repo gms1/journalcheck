@@ -262,3 +262,40 @@ def test_identifier_config_invalid_violations_item_type():
             {IdentifierConfigKeys.VIOLATIONS: ["valid", None, "another"]},
             identifier="test",
         )
+
+
+def test_identifier_config_duplicate_patterns_collapse():
+    config = IdentifierConfig.from_dict(
+        {
+            IdentifierConfigKeys.IGNORE: [".*test.*", ".*other.*", ".*test.*"],
+            IdentifierConfigKeys.VIOLATIONS: ["fail", "fail"],
+        }
+    )
+    assert config.ignore == [".*test.*", ".*other.*"]
+    assert config.violations == ["fail"]
+
+
+def test_config_to_dict_roundtrip():
+    config = Config.from_dict(
+        {
+            ConfigKeys.PRIORITY: "warning",
+            ConfigKeys.FORMAT: OutputFormat.JSON.value,
+            ConfigKeys.CURSOR_FILE: "/tmp/cursor",
+            ConfigKeys.OUTPUT_COMMAND: "logger",
+            ConfigKeys.EMAIL_TO: "admin@example.com",
+            ConfigKeys.EMAIL_SUBJECT: "Alerts",
+            ConfigKeys.IDENTIFIERS: {
+                "sshd": {
+                    IdentifierConfigKeys.PRIORITY: "crit",
+                    IdentifierConfigKeys.IGNORE: [".*session opened.*"],
+                    IdentifierConfigKeys.VIOLATIONS: ["Invalid user", "custom pattern"],
+                },
+                "/^cron.*/": {IdentifierConfigKeys.VIOLATIONS: ["error"]},
+            },
+        }
+    )
+
+    dumped = config.to_dict()
+    reloaded = Config.from_dict(dumped).to_dict()
+
+    assert reloaded == dumped

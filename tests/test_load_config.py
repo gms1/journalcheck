@@ -618,3 +618,95 @@ def test_load_config_default_yml_fallback():
         finally:
             journalcheck.DEFAULT_CONFIG_FILE = original_default_file
             journalcheck.DEFAULT_CONFIG_DIR = original_default_dir
+
+
+def test_load_config_merge_removes_duplicate_patterns():
+    with tempfile.TemporaryDirectory() as tmpdir:
+        main_config = Path(tmpdir) / "main.yaml"
+        with open(main_config, "w") as f:
+            yaml.dump(
+                {
+                    ConfigKeys.IDENTIFIERS: {
+                        "ssh": {
+                            IdentifierConfigKeys.IGNORE: ["pattern1", "shared"],
+                            IdentifierConfigKeys.VIOLATIONS: ["violation1", "shared"],
+                        }
+                    }
+                },
+                f,
+            )
+
+        config_dir = Path(tmpdir) / "config.d"
+        config_dir.mkdir()
+
+        additional_config = config_dir / "01-additional.yaml"
+        with open(additional_config, "w") as f:
+            yaml.dump(
+                {
+                    ConfigKeys.IDENTIFIERS: {
+                        "ssh": {
+                            IdentifierConfigKeys.IGNORE: ["shared", "pattern2"],
+                            IdentifierConfigKeys.VIOLATIONS: ["shared", "violation2"],
+                        }
+                    }
+                },
+                f,
+            )
+
+        from journalcheck import journalcheck
+
+        original_default_file = journalcheck.DEFAULT_CONFIG_FILE
+        original_default_dir = journalcheck.DEFAULT_CONFIG_DIR
+
+        try:
+            journalcheck.DEFAULT_CONFIG_FILE = str(main_config)
+            journalcheck.DEFAULT_CONFIG_DIR = str(config_dir)
+
+            config = load_config()
+
+            assert config.identifiers["ssh"].ignore == [
+                "pattern1",
+                "shared",
+                "pattern2",
+            ]
+            assert config.identifiers["ssh"].violations == [
+                "violation1",
+                "shared",
+                "violation2",
+            ]
+        finally:
+            journalcheck.DEFAULT_CONFIG_FILE = original_default_file
+            journalcheck.DEFAULT_CONFIG_DIR = original_default_dir
+
+
+def test_load_config_to_dict_roundtrip():
+    with tempfile.TemporaryDirectory() as tmpdir:
+        main_config = Path(tmpdir) / "main.yaml"
+        with open(main_config, "w") as f:
+            yaml.dump(
+                {
+                    ConfigKeys.PRIORITY: "warning",
+                    ConfigKeys.FORMAT: OutputFormat.JSON.value,
+                    ConfigKeys.IDENTIFIERS: {
+                        "sshd": {
+                            IdentifierConfigKeys.VIOLATIONS: [
+                                "Invalid user",
+                                "custom pattern",
+                            ]
+                        },
+                        "/^cron.*/": {IdentifierConfigKeys.VIOLATIONS: ["error"]},
+                    },
+                },
+                f,
+            )
+
+        first = load_config(str(main_config))
+        dumped = first.to_dict()
+
+        dump_file = Path(tmpdir) / "dump.yaml"
+        with open(dump_file, "w") as f:
+            yaml.safe_dump(dumped, f, default_flow_style=False, sort_keys=False)
+
+        second = load_config(str(dump_file))
+
+        assert second.to_dict() == dumped
