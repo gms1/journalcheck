@@ -12,6 +12,10 @@ It is read from \f[CR]/etc/journalcheck.yaml\f[R]
 When \f[B]journalcheck \-c\f[R] \f[I]file\f[R] is used, only that file
 is read and the configuration directory is ignored.
 .PP
+Before any file is read, the embedded defaults of the \f[B]DEFAULT
+VIOLATIONS\f[R] section below are loaded as the first layer, so those
+identifiers and their violation patterns always exist.
+.PP
 Files are merged in the order they are read.
 Scalar keys are overwritten by later files.
 Inside \f[CR]identifiers\f[R], the \f[CR]ignore\f[R] and

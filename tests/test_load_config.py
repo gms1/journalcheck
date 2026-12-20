@@ -5,6 +5,7 @@ import pytest
 import yaml
 
 from journalcheck.config import (
+    DEFAULT_VIOLATIONS,
     ConfigKeys,
     IdentifierConfig,
     IdentifierConfigKeys,
@@ -710,3 +711,48 @@ def test_load_config_to_dict_roundtrip():
         second = load_config(str(dump_file))
 
         assert second.to_dict() == dumped
+
+
+def test_load_config_default_violations():
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
+        yaml.dump(
+            {ConfigKeys.IDENTIFIERS: {"kernel": {}, "sshd": {}}},
+            f,
+        )
+        config_file = f.name
+
+    try:
+        config = load_config(config_file)
+        assert any(
+            "Failed password" in v for v in config.identifiers["sshd"].violations
+        )
+        assert any(
+            "Out of memory" in v for v in config.identifiers["kernel"].violations
+        )
+
+        for ident in DEFAULT_VIOLATIONS:
+            assert config.identifiers[ident].violations == DEFAULT_VIOLATIONS[ident]
+    finally:
+        Path(config_file).unlink()
+
+
+def test_load_config_default_violations_with_custom():
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
+        yaml.dump(
+            {
+                ConfigKeys.IDENTIFIERS: {
+                    "sshd": {
+                        IdentifierConfigKeys.VIOLATIONS: ["Failed password", "custom"]
+                    }
+                }
+            },
+            f,
+        )
+        config_file = f.name
+
+    try:
+        config = load_config(config_file)
+        violations = config.identifiers["sshd"].violations
+        assert violations == [*DEFAULT_VIOLATIONS["sshd"], "custom"]
+    finally:
+        Path(config_file).unlink()

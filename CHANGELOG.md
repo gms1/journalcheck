@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- refactoring: the embedded default violations are loaded as the first configuration layer, so
+  we don't need to consule `DEFAULT_VIOLATIONS` while parsing the configuration
+
 ## [1.0.7] - 2026-12-20
 
 - added man pages for the command, the configuration file and the systemd units

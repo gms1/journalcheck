@@ -16,6 +16,10 @@ The configuration is YAML.  It is read from `/etc/journalcheck.yaml`
 **journalcheck -c** *file* is used, only that file is read and the
 configuration directory is ignored.
 
+Before any file is read, the embedded defaults of the **DEFAULT VIOLATIONS**
+section below are loaded as the first layer, so those identifiers and their
+violation patterns always exist.
+
 Files are merged in the order they are read.  Scalar keys are overwritten by
 later files.  Inside `identifiers`, the `ignore` and `violations` lists are
 concatenated and `priority` is overwritten.  Duplicate patterns are removed,

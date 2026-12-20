@@ -1,7 +1,6 @@
 import pytest
 
 from journalcheck.config import (
-    DEFAULT_VIOLATIONS,
     PRIORITY_NAMES,
     Config,
     ConfigKeys,
@@ -181,39 +180,6 @@ def test_config_to_dict_with_regex_identifier():
     assert result[ConfigKeys.IDENTIFIERS]["/^systemd.*/"][
         IdentifierConfigKeys.IGNORE
     ] == ["test"]
-
-
-def test_default_violations_sshd():
-    config = Config.from_dict(
-        {
-            ConfigKeys.IDENTIFIERS: {
-                "sshd": {},
-                "kernel": {IdentifierConfigKeys.VIOLATIONS: ["test_violation"]},
-            }
-        }
-    )
-    assert len(config.identifiers["sshd"].violations) > 0
-    assert any("Failed password" in v for v in config.identifiers["sshd"].violations)
-
-    assert len(config.identifiers["kernel"].violations) > 1
-    assert any("test_violation" in v for v in config.identifiers["kernel"].violations)
-
-    for ident in DEFAULT_VIOLATIONS:
-        assert len(config.identifiers[ident].violations) > 0
-
-
-def test_default_violations_with_custom():
-    config = Config.from_dict(
-        {
-            ConfigKeys.IDENTIFIERS: {
-                "sshd": {IdentifierConfigKeys.VIOLATIONS: ["custom pattern"]}
-            }
-        }
-    )
-    violations = config.identifiers["sshd"].violations
-    assert "custom pattern" in violations
-    assert any("Failed password" in v for v in violations)
-    assert len(violations) > 1
 
 
 def test_config_invalid_cursor_file_type():

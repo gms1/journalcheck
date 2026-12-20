@@ -19,6 +19,7 @@ from .config import (
     DEFAULT_CONFIG_FILE,
     DEFAULT_CURSOR_FILE,
     DEFAULT_EMAIL_SUBJECT,
+    DEFAULT_VIOLATIONS,
     VALID_CONFIG_KEYS,
     Config,
     ConfigKeys,
@@ -94,14 +95,14 @@ def _merge_configs(data: dict[str, Any], loaded: dict[str, Any]) -> dict[str, An
                 # Merge: append ignore and violations lists
                 existing = data[ConfigKeys.IDENTIFIERS][ident]
                 if isinstance(existing, dict) and isinstance(ident_config, dict):
-                    if IdentifierConfigKeys.IGNORE in ident_config:
-                        existing.setdefault(IdentifierConfigKeys.IGNORE, []).extend(
-                            ident_config[IdentifierConfigKeys.IGNORE]
-                        )
-                    if IdentifierConfigKeys.VIOLATIONS in ident_config:
-                        existing.setdefault(IdentifierConfigKeys.VIOLATIONS, []).extend(
-                            ident_config[IdentifierConfigKeys.VIOLATIONS]
-                        )
+                    for key in (
+                        IdentifierConfigKeys.IGNORE,
+                        IdentifierConfigKeys.VIOLATIONS,
+                    ):
+                        values = ident_config.get(key)
+                        if values is None:
+                            continue
+                        existing[key] = list(existing.get(key) or []) + values
                     if IdentifierConfigKeys.PRIORITY in ident_config:
                         existing[IdentifierConfigKeys.PRIORITY] = ident_config[
                             IdentifierConfigKeys.PRIORITY
@@ -121,9 +122,10 @@ def load_config(
     """Load and merge configuration from file(s) and command-line parameters.
 
     Configuration is loaded from:
-    1. Main config file (default: /etc/journalcheck.yaml)
-    2. Config directory files (default: /etc/journalcheck.d/*.yaml, sorted)
-    3. Command-line parameter overrides
+    1. Embedded defaults (DEFAULT_VIOLATIONS)
+    2. Main config file (default: /etc/journalcheck.yaml)
+    3. Config directory files (default: /etc/journalcheck.d/*.yaml, sorted)
+    4. Command-line parameter overrides
 
     Args:
         config_file_param: Optional path to main config file (overrides default)
@@ -137,10 +139,16 @@ def load_config(
         FileNotFoundError: If specified config file doesn't exist
         ValueError: If configuration is invalid
     """
+
     config_file = Path(DEFAULT_CONFIG_FILE)
     config_dir: Path | None = Path(DEFAULT_CONFIG_DIR)
 
-    data: dict[str, Any] = {}
+    data: dict[str, Any] = {
+        ConfigKeys.IDENTIFIERS: {
+            ident: {IdentifierConfigKeys.VIOLATIONS: list(patterns)}
+            for ident, patterns in DEFAULT_VIOLATIONS.items()
+        }
+    }
 
     if config_file_param:
         config_file = Path(config_file_param)

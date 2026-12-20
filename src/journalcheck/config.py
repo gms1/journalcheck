@@ -156,7 +156,7 @@ class IdentifierConfig:
 
         Args:
             data: Configuration dictionary
-            identifier: Identifier name (for error messages and default violations)
+            identifier: Identifier name (for error messages)
 
         Returns:
             IdentifierConfig instance
@@ -164,6 +164,7 @@ class IdentifierConfig:
         Raises:
             ValueError: If configuration is invalid
         """
+
         unknown_keys = set(data.keys()) - VALID_IDENTIFIER_CONFIG_KEYS
         if unknown_keys:
             raise ValueError(
@@ -181,16 +182,14 @@ class IdentifierConfig:
                         f"for identifier '{identifier}'"
                     )
 
-        # Start with default violations for this identifier
-        violations: list[str] = list(DEFAULT_VIOLATIONS.get(identifier, []))
-        # Append user-configured violations
-        user_violations = data.get(IdentifierConfigKeys.VIOLATIONS)
-        if user_violations:
-            if not all(isinstance(v, str) for v in user_violations):
+        violations = data.get(IdentifierConfigKeys.VIOLATIONS)
+        if not violations:
+            violations = []
+        else:
+            if not all(isinstance(v, str) for v in violations):
                 raise ValueError(
                     f"All violations must be strings for identifier '{identifier}'"
                 )
-            violations.extend(cast(list[str], user_violations))
 
         ignore = data.get(IdentifierConfigKeys.IGNORE)
         if not ignore:
@@ -204,7 +203,7 @@ class IdentifierConfig:
         return cls(
             priority=priority,
             ignore=list(dict.fromkeys(cast(list[str], ignore))),
-            violations=list(dict.fromkeys(violations)),
+            violations=list(dict.fromkeys(cast(list[str], violations))),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -370,10 +369,6 @@ class Config:
             identifiers[ident] = IdentifierConfig.from_dict(
                 ident_config, identifier=ident
             )
-
-        for ident in DEFAULT_VIOLATIONS:
-            if ident not in identifiers:
-                identifiers[ident] = IdentifierConfig.from_dict({}, identifier=ident)
 
         return cls(
             priority=priority,
