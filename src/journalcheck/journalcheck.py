@@ -496,7 +496,9 @@ def run(reader: journal.Reader, args: Optional[list[str]] = None) -> None:
     )
 
     if parsed_args.show_config:
-        print(yaml.dump(config.to_dict(), default_flow_style=False, sort_keys=False))
+        print(
+            yaml.safe_dump(config.to_dict(), default_flow_style=False, sort_keys=False)
+        )
         return
 
     JournalProcessor(reader, config, test_mode=parsed_args.test).process()

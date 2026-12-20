@@ -29,6 +29,9 @@ def test_show_config():
         assert "priority:" in output
         assert "format:" in output
         assert "identifiers:" in output
+
+        assert "!!python" not in output
+        assert yaml.safe_load(output)[ConfigKeys.FORMAT] == OutputFormat.SHORT.value
     finally:
         sys.stdout = sys.__stdout__
 

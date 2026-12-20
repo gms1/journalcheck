@@ -145,7 +145,8 @@ def test_config_to_dict():
     )
     result = config.to_dict()
     assert result[ConfigKeys.PRIORITY] == "err"
-    assert result[ConfigKeys.FORMAT] == OutputFormat.JSON
+    assert result[ConfigKeys.FORMAT] == "json"
+    assert isinstance(result[ConfigKeys.FORMAT], str)
     assert result[ConfigKeys.CURSOR_FILE] == "/tmp/cursor"
     assert result[ConfigKeys.OUTPUT_COMMAND] == "echo test"
     assert result[ConfigKeys.EMAIL_TO] == "admin@example.com"

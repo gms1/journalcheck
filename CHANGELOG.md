@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - added man pages for the command, the configuration file and the systemd units
 - the Debian package now requires Python 3.12 or higher, `adduser` and `systemd`
+- `--show-config` outputs `format` as a plain string instead of a Python object tag
 
 ## [1.0.6] - 2026-12-19
 

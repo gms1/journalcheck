@@ -395,7 +395,7 @@ class Config:
         """
         result: dict[str, Any] = {
             ConfigKeys.PRIORITY: PRIORITY_NUMBERS[self.priority],
-            ConfigKeys.FORMAT: self.format,
+            ConfigKeys.FORMAT: str(self.format),
         }
         if self.cursor_file:
             result[ConfigKeys.CURSOR_FILE] = self.cursor_file
