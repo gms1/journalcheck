@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.8] - 2026-12-20
+
 - added `--no-default-violations` to skip the embedded default violations
 - refactoring: the embedded default violations are loaded as the first configuration layer, so
   we don't need to consult `DEFAULT_VIOLATIONS` while parsing the configuration
@@ -89,7 +91,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI/CD with GitHub Actions
 - Test suite with 95% coverage
 
-[Unreleased]: https://github.com/gms1/journalcheck/compare/v1.0.7...HEAD
+[Unreleased]: https://github.com/gms1/journalcheck/compare/v1.0.8...HEAD
+[1.0.8]: https://github.com/gms1/journalcheck/releases/tag/v1.0.8
 [1.0.7]: https://github.com/gms1/journalcheck/releases/tag/v1.0.7
 [1.0.6]: https://github.com/gms1/journalcheck/releases/tag/v1.0.6
 [1.0.5]: https://github.com/gms1/journalcheck/releases/tag/v1.0.5
