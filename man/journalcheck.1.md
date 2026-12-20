@@ -69,6 +69,13 @@ reported at all, and they are not available in the `json` format.
 :   Test mode.  Report entries, but do not update the cursor file, so the next
     run reports the same entries again.
 
+**--no-default-violations**
+
+:   Do not load the embedded default violations.  Without them the `kernel`,
+    `sshd`, `sudo`, `su` and `smartd` identifiers only exist if the
+    configuration declares them, and they carry no violation patterns of their
+    own.
+
 **--show-config**
 
 :   Print the merged configuration as YAML and exit.  Useful to check how the

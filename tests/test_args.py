@@ -29,3 +29,13 @@ def test_parse_args_without_test_option():
 def test_parse_args_with_show_config():
     args = _parse_args(["--show-config"])
     assert args.show_config is True
+
+
+def test_parse_args_with_no_default_violations():
+    args = _parse_args(["--no-default-violations"])
+    assert args.no_default_violations is True
+
+
+def test_parse_args_without_no_default_violations():
+    args = _parse_args([])
+    assert args.no_default_violations is False

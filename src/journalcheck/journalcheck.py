@@ -118,11 +118,12 @@ def load_config(
     config_file_param: Optional[str] = None,
     priority_param: Optional[int] = None,
     output_format_param: Optional[str] = None,
+    use_default_violations: bool = True,
 ) -> Config:
     """Load and merge configuration from file(s) and command-line parameters.
 
     Configuration is loaded from:
-    1. Embedded defaults (DEFAULT_VIOLATIONS)
+    1. Embedded defaults (DEFAULT_VIOLATIONS), unless disabled
     2. Main config file (default: /etc/journalcheck.yaml)
     3. Config directory files (default: /etc/journalcheck.d/*.yaml, sorted)
     4. Command-line parameter overrides
@@ -131,6 +132,8 @@ def load_config(
         config_file_param: Optional path to main config file (overrides default)
         priority_param: Optional priority level override from command line
         output_format_param: Optional output format override from command line
+        use_default_violations: Whether to load DEFAULT_VIOLATIONS as the first
+            layer; the identifiers only exist if a file declares them otherwise
 
     Returns:
         Merged Config object
@@ -143,12 +146,12 @@ def load_config(
     config_file = Path(DEFAULT_CONFIG_FILE)
     config_dir: Path | None = Path(DEFAULT_CONFIG_DIR)
 
-    data: dict[str, Any] = {
-        ConfigKeys.IDENTIFIERS: {
+    data: dict[str, Any] = {}
+    if use_default_violations:
+        data[ConfigKeys.IDENTIFIERS] = {
             ident: {IdentifierConfigKeys.VIOLATIONS: list(patterns)}
             for ident, patterns in DEFAULT_VIOLATIONS.items()
         }
-    }
 
     if config_file_param:
         config_file = Path(config_file_param)
@@ -327,6 +330,11 @@ def _parse_args(args: Optional[list[str]] = None) -> argparse.Namespace:
     parser.add_argument(
         "--show-config", action="store_true", help="Show merged configuration and exit"
     )
+    parser.add_argument(
+        "--no-default-violations",
+        action="store_true",
+        help="Do not load the embedded default violations",
+    )
     return parser.parse_args(args)
 
 
@@ -501,6 +509,7 @@ def run(reader: journal.Reader, args: Optional[list[str]] = None) -> None:
         config_file_param=parsed_args.config,
         priority_param=parsed_args.priority,
         output_format_param=parsed_args.output,
+        use_default_violations=not parsed_args.no_default_violations,
     )
 
     if parsed_args.show_config:

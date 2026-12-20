@@ -18,7 +18,8 @@ configuration directory is ignored.
 
 Before any file is read, the embedded defaults of the **DEFAULT VIOLATIONS**
 section below are loaded as the first layer, so those identifiers and their
-violation patterns always exist.
+violation patterns always exist.  Passing **--no-default-violations** to
+**journalcheck**(1) skips this layer.
 
 Files are merged in the order they are read.  Scalar keys are overwritten by
 later files.  Inside `identifiers`, the `ignore` and `violations` lists are

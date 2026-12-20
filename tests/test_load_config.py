@@ -756,3 +756,31 @@ def test_load_config_default_violations_with_custom():
         assert violations == [*DEFAULT_VIOLATIONS["sshd"], "custom"]
     finally:
         Path(config_file).unlink()
+
+
+def test_load_config_without_default_violations():
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
+        yaml.dump(
+            {ConfigKeys.IDENTIFIERS: {"sshd": {IdentifierConfigKeys.IGNORE: ["x"]}}}, f
+        )
+        config_file = f.name
+
+    try:
+        config = load_config(config_file, use_default_violations=False)
+        assert list(config.identifiers) == ["sshd"]
+        assert config.identifiers["sshd"].violations == []
+        assert config.identifiers["sshd"].ignore == ["x"]
+    finally:
+        Path(config_file).unlink()
+
+
+def test_load_config_without_default_violations_no_identifiers():
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
+        yaml.dump({ConfigKeys.PRIORITY: 6}, f)
+        config_file = f.name
+
+    try:
+        config = load_config(config_file, use_default_violations=False)
+        assert config.identifiers == {}
+    finally:
+        Path(config_file).unlink()

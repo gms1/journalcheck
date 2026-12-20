@@ -71,6 +71,13 @@ Test mode.
 Report entries, but do not update the cursor file, so the next run
 reports the same entries again.
 .TP
+\f[B]\-\-no\-default\-violations\f[R]
+Do not load the embedded default violations.
+Without them the \f[CR]kernel\f[R], \f[CR]sshd\f[R], \f[CR]sudo\f[R],
+\f[CR]su\f[R] and \f[CR]smartd\f[R] identifiers only exist if the
+configuration declares them, and they carry no violation patterns of
+their own.
+.TP
 \f[B]\-\-show\-config\f[R]
 Print the merged configuration as YAML and exit.
 Useful to check how the main configuration file, the configuration

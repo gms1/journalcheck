@@ -15,6 +15,8 @@ is read and the configuration directory is ignored.
 Before any file is read, the embedded defaults of the \f[B]DEFAULT
 VIOLATIONS\f[R] section below are loaded as the first layer, so those
 identifiers and their violation patterns always exist.
+Passing \f[B]\-\-no\-default\-violations\f[R] to
+\f[B]journalcheck\f[R](1) skips this layer.
 .PP
 Files are merged in the order they are read.
 Scalar keys are overwritten by later files.
